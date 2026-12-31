@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPS Body Worn Video - Privacy &amp; Law Refresher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #243045;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #cbd5e1;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .filter-pill[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .flashcard-inner {
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">BWV Tech Refresher</span>
+            <button id="themeToggle" type="button" class="text-xs font-medium px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              Light Mode
+            </button>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Privacy Laws, Disclosure &amp; BWV Memory App</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Quick memory phrases, flip flashcards, and 10 realistic redaction scenarios so you walk in sharp.</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 self-start sm:self-auto">
+          <div class="text-center">
+            <div id="masteredCount" class="text-base font-bold font-mono tabular-nums text-[var(--success)]">0/12</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Mastered</div>
+          </div>
+          <div class="w-px h-7 bg-[var(--border)]"></div>
+          <div class="text-center">
+            <div id="quizBest" class="text-base font-bold font-mono tabular-nums text-[var(--primary)]">--</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Quiz Score</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav role="tablist" class="mt-4 pt-3 border-t border-[var(--border)] flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
+        <button role="tab" aria-selected="true" data-tab="hooks" class="tab-btn text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+          1. Memory Hooks
+        </button>
+        <button role="tab" aria-selected="false" data-tab="flashcards" class="tab-btn text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+          2. Flashcards
+        </button>
+        <button role="tab" aria-selected="false" data-tab="quiz" class="tab-btn text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+          3. Scenario Quiz (10)
+        </button>
+        <button role="tab" aria-selected="false" data-tab="day1" class="tab-btn text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+          4. Quick Habits
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: MEMORY HOOKS -->
+    <section id="tab-hooks" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="filterBar">
+          <button type="button" aria-pressed="true" data-cat="all" class="filter-pill text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] cursor-pointer">All (12)</button>
+          <button type="button" aria-pressed="false" data-cat="privacy" class="filter-pill text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] cursor-pointer">Privacy &amp; Statutes</button>
+          <button type="button" aria-pressed="false" data-cat="court" class="filter-pill text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] cursor-pointer">Court &amp; Case Law</button>
+          <button type="button" aria-pressed="false" data-cat="tech" class="filter-pill text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] cursor-pointer">Video &amp; Evidence Tech</button>
+          <button type="button" aria-pressed="false" data-cat="eps" class="filter-pill text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] cursor-pointer">Workplace Policies</button>
+        </div>
+        <button id="toggleHooksOnly" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+          Compact Phrases Only: OFF
+        </button>
+      </div>
+
+      <!-- Super-Fast Rhyme Banner -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4">
+        <div class="text-xs font-bold uppercase tracking-wide text-[var(--primary)] mb-1.5">The 10-Second Classic FOIP Number Rhyme</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="font-bold text-[var(--foreground)]">17 = Bystander Screen</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">Personal privacy (bystanders, plates, medical)</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="font-bold text-[var(--foreground)]">18 = Safety Scene</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">Harm to mental or physical health/safety</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="font-bold text-[var(--foreground)]">20 = Cop Tech &amp; Team</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">MDT screens, tactical radio, breaching, cop cells</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="font-bold text-[var(--foreground)]">27 = Lawyer's Dream</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">Solicitor-client / Crown legal privilege</div>
+          </div>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-2">Note: Alberta formally replaced FOIP with <strong>ATIA &amp; POPA</strong> on June 11, 2025, while keeping these exact core redaction concepts.</p>
+      </div>
+
+      <div id="hooksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 2: FLASHCARDS -->
+    <section id="tab-flashcards" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Card <span id="fcIndex" class="font-mono font-bold text-[var(--foreground)]">1</span> of <span id="fcTotal" class="font-mono font-bold text-[var(--foreground)]">12</span>
+          <span id="fcMasteredBadge" class="hidden ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">Mastered</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="fcShuffle" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">Shuffle Deck</button>
+          <button id="fcReset" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">Reset Progress</button>
+        </div>
+      </div>
+
+      <!-- Flashcard Box -->
+      <div id="flashcardBox" role="button" tabindex="0" class="flashcard-inner bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-7 min-h-[250px] flex flex-col justify-between cursor-pointer select-none">
+        <div class="flex items-center justify-between gap-2">
+          <span id="fcCat" class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+          <span id="fcSideLabel" class="text-xs font-medium text-[var(--muted-foreground)]">FRONT (Tap to flip)</span>
+        </div>
+
+        <div id="fcContent" class="my-5 space-y-3"></div>
+
+        <div class="text-xs text-[var(--muted-foreground)] text-center pt-2 border-t border-[var(--border)]">
+          Tap card or press <kbd class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> to flip
+        </div>
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-2">
+          <button id="fcPrev" type="button" class="text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">Previous</button>
+          <button id="fcNext" type="button" class="text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">Next</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="fcReview" type="button" class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--warning)] cursor-pointer">Needs Review</button>
+          <button id="fcGotIt" type="button" class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Got It!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SCENARIO QUIZ -->
+    <section id="tab-quiz" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Scenario</span>
+            <span id="qCounter" class="ml-1 font-mono font-bold text-sm">1 / 10</span>
+          </div>
+          <div class="text-xs sm:text-sm font-mono font-semibold">
+            Score: <span id="qScore" class="text-[var(--success)]">0</span>
+          </div>
+        </div>
+
+        <div id="qArea" class="space-y-4">
+          <h2 id="qPrompt" class="text-sm sm:text-base font-bold leading-snug"></h2>
+          <div id="qOptions" class="space-y-2"></div>
+          <div id="qFeedback" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-1.5 text-xs sm:text-sm"></div>
+          <div class="flex justify-end pt-1">
+            <button id="qNextBtn" type="button" class="hidden text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Next Scenario</button>
+          </div>
+        </div>
+
+        <div id="qSummary" class="hidden text-center py-4 space-y-3">
+          <div class="text-2xl font-bold font-mono" id="qFinalScore"></div>
+          <p id="qFinalMsg" class="text-sm text-[var(--muted-foreground)] max-w-md mx-auto"></p>
+          <button id="qRestartBtn" type="button" class="text-sm font-semibold px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Retake Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUICK HABITS -->
+    <section id="tab-day1" class="hidden space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold uppercase tracking-wide text-[var(--primary)]">6-Step Redaction Workflow</h2>
+          <ol class="space-y-2 text-xs sm:text-sm list-decimal pl-4">
+            <li><strong>Preserve Master:</strong> Verify SHA-256 hash; never modify the original exhibit.</li>
+            <li><strong>Work on Duplicate:</strong> Export or duplicate inside DEMS before making any edits.</li>
+            <li><strong>Audit Protected Parties:</strong> Flag YCJA youth, informants (Leipert), bystanders/medical (s. 17/18), and MDT/tactics (s. 20).</li>
+            <li><strong>Visual Redaction:</strong> Apply clean motion-tracked blur/black-box masks without hiding core evidence (Stinchcombe).</li>
+            <li><strong>Audio Redaction:</strong> Insert 1 kHz (-12 to -18 dBFS) tone bleeps over names, phone numbers, and confidential info.</li>
+            <li><strong>Document Everything:</strong> Log exact timestamps, tools, and filters in the technical memo for court disclosure.</li>
+          </ol>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold uppercase tracking-wide text-[var(--primary)]">Daily Workplace Golden Rules</h2>
+          <ul class="space-y-2 text-xs sm:text-sm list-disc pl-4">
+            <li><strong>Dress Code (HR25-2PR):</strong> Casual Business Mon-Thu (khakis, trousers, or clean black/grey denim + collared shirt/sweater; no blue jeans Mon-Thu, no hoodies/hats, scent-aware). Clean blue jeans OK on literal Fridays.</li>
+            <li><strong>Badge &amp; Screen:</strong> Wear facility ID visibly above waist; hit <kbd class="px-1 py-0.5 text-xs rounded bg-[var(--background)] border border-[var(--border)] font-mono">Win + L</kbd> every time you leave your desk.</li>
+            <li><strong>Zero Peeking (CO2-2PR &amp; IS10PO):</strong> Never query yourself, family, friends, or neighbors in any police database. Every click is logged.</li>
+            <li><strong>AI &amp; USBs (IS10-5PR):</strong> Never connect personal hardware/USBs or paste work information into personal AI tools.</li>
+            <li><strong>Golden Rule:</strong> "If in doubt, don't - ask your supervisor or trainer first."</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        id: 'atia-popa',
+        cat: 'privacy',
+        catLabel: 'Privacy & Statutes',
+        title: 'ATIA & POPA (Replaced FOIP - June 2025)',
+        hook: '"FOIP Split in Two: ATIA = Access to Info, POPA = Protect Our Privacy Always."',
+        summary: 'Effective June 11, 2025, Alberta repealed FOIP and split it into two Acts: Access to Information Act (ATIA) for disclosure requests and Protection of Privacy Act (POPA) for safeguarding personal info.',
+        action: 'Collect, view, and disclose personal info ONLY for assigned work. Public and legal counsel requests are processed under ATIA (IS2-1PR).'
+      },
+      {
+        id: 'ycja',
+        cat: 'privacy',
+        catLabel: 'Privacy & Statutes',
+        title: 'YCJA Section 110 (Youth Ban)',
+        hook: '"Under 18 = Forever Unseen."',
+        summary: 'Absolute federal publication and disclosure ban protecting the identity of ANY young person under 18 involved in criminal proceedings: accused, victim, OR witness.',
+        action: 'Blur face, school logos/uniforms, distinctive clothing, home address, and bleep name/voice. Permanent even AFTER they turn 18!'
+      },
+      {
+        id: 'foip-17-18',
+        cat: 'privacy',
+        catLabel: 'Privacy & Statutes',
+        title: 'Personal Privacy & Safety (Classic FOIP s. 17 & s. 18)',
+        hook: '"17 = Bystander Screen, 18 = Safety Scene."',
+        summary: 'Section 17 protects third-party personal privacy (uninvolved bystanders, license plates, health cards, private interiors). Section 18 mandates refusal if disclosure threatens someone\'s physical or mental safety.',
+        action: 'Always blur uninvolved passersby, EMS medical monitors/injuries, domestic violence shelters, and bystander phone numbers/addresses.'
+      },
+      {
+        id: 'foip-20-27',
+        cat: 'privacy',
+        catLabel: 'Privacy & Statutes',
+        title: 'Law Enforcement & Privilege (Classic FOIP s. 20 & s. 27)',
+        hook: '"20 = Cop Tech & Team, 27 = Lawyer\'s Dream."',
+        summary: 'Section 20 shields police tactics and systems so disclosure does not harm law enforcement. Section 27 protects solicitor-client / Crown legal privilege.',
+        action: 'Blur cruiser MDT computer screens, tactical radio channels, officer personal cell numbers, breaching techniques, and covert camera vantage points.'
+      },
+      {
+        id: 'stinchcombe',
+        cat: 'court',
+        catLabel: 'Court & Case Law',
+        title: 'R. v. Stinchcombe [1991] (Crown Disclosure)',
+        hook: '"Stinchcombe = Share It All (Good or Bad)."',
+        summary: 'Landmark Supreme Court ruling under Charter s. 7: the Crown must disclose ALL relevant first-party evidence to the defense, whether it helps or hurts the prosecution.',
+        action: 'NEVER redact the accused\'s conduct, officer use of force, or core evidentiary moments. Over-redacting can jeopardize a prosecution.'
+      },
+      {
+        id: 'leipert',
+        cat: 'court',
+        catLabel: 'Court & Case Law',
+        title: 'R. v. Leipert [1997] (Informer Privilege)',
+        hook: '"Leipert = Locked Tight, Zero Exceptions."',
+        summary: 'Confidential Informer (CI) privilege is an absolute common-law shield with ZERO judicial discretion. Even a trial judge cannot order disclosure of anything that could identify an informant.',
+        action: '100% solid black box + voice pitch shift (or audio mute/bleep) for informants, undercover officers, and anything revealing their identity.'
+      },
+      {
+        id: 'mcneil',
+        cat: 'court',
+        catLabel: 'Court & Case Law',
+        title: 'R. v. McNeil [2009] (Police Discipline Disclosure)',
+        hook: '"McNeil = Police Misconduct Deal."',
+        summary: 'Establishes first-party disclosure rules for police disciplinary and misconduct records when relevant to an investigating officer\'s credibility or the case.',
+        action: 'Keep the pair straight: McNeil = officer discipline records; Stinchcombe = all relevant case evidence.'
+      },
+      {
+        id: 'chain-custody',
+        cat: 'court',
+        catLabel: 'Court & Case Law',
+        title: 'Evidence Acts & Chain of Custody (GARP)',
+        hook: '"Never Touch Master, Hash Faster, Never Delete."',
+        summary: 'Canada & Alberta Evidence Acts require proving digital video is authentic and unaltered from capture to courtroom via SHA-256 hashes and audit logs.',
+        action: 'Verify hash integrity, ALWAYS work on a duplicate (never alter master), log every redaction timestamp, and NEVER delete accidental footage (tag Non-Evidentiary & escalate).'
+      },
+      {
+        id: 'bwv-buffer',
+        cat: 'tech',
+        catLabel: 'Video & Evidence Tech',
+        title: 'Axon 30-Second Silent Pre-Event Buffer',
+        hook: '"30 Seconds Mute = Normal Standby Suit."',
+        summary: 'Axon Body cameras keep a rolling 30-second video-only buffer in memory during standby to protect privacy; audio starts only when the officer activates recording.',
+        action: 'If someone asks why the first 30 seconds has no audio, it is standard departmental configuration, NOT tampering!'
+      },
+      {
+        id: 'video-audio-tech',
+        cat: 'tech',
+        catLabel: 'Video & Evidence Tech',
+        title: 'I-Frames, Remuxing & 1 kHz Redaction Tone',
+        hook: '"Cut on I, Remux Don\'t Fry, 1 kHz Bleep Tells Why."',
+        summary: 'I-Frames are full standalone pictures (cut here to prevent glitching). Remuxing changes containers (MKV->MP4) with zero quality loss. 1 kHz sine tone (-12 to -18 dBFS) signals intentional audio redaction.',
+        action: 'Remux whenever possible; only transcode when codec is unplayable. Use 1 kHz tone (not dead silence) so court knows audio was intentionally redacted.'
+      },
+      {
+        id: 'cad-drift',
+        cat: 'tech',
+        catLabel: 'Video & Evidence Tech',
+        title: 'UTC Time Drift & Retention Tagging',
+        hook: '"Check UTC Sky & Tag Right So Files Don\'t Die."',
+        summary: 'Body cameras often log timestamps in UTC (Zulu), creating a 1-hour drift vs. local CAD logs across DST (MST UTC-7 vs. MDT UTC-6). Wrong call categories trigger premature deletion!',
+        action: 'Cross-check occurrence numbers (OCC-YYYY-NNNNNN), badge numbers, timezone offset, and verify serious crimes never get tagged as short-retention traffic stops.'
+      },
+      {
+        id: 'eps-policies',
+        cat: 'eps',
+        catLabel: 'Workplace Policies',
+        title: 'Core Workplace Policies (CO2-2PR, IS10PO, HR42PO, HR25-2PR)',
+        hook: '"No Peeking (CO2), All Logged (IS10), Ask Side Gig (HR42), No Blue Jeans Mon-Thu (HR25)."',
+        summary: 'All IT access is logged (IS10-3PR). Strictly bans querying yourself/family/friends (CO2-2PR), pasting work data into personal AI (IS10-5PR), or taking outside jobs without prior written supervisor approval (HR42PO).',
+        action: 'When in doubt, ask your supervisor or trainer first. Remember the Code of Conduct rule: "If in doubt, don\'t."'
+      }
+    ];
+
+    const QUIZ = [
+      {
+        q: 'In June 2025, Alberta repealed FOIP and replaced it with which two provincial Acts?',
+        opts: [
+          'PIPEDA and the Privacy Shield Act',
+          'Access to Information Act (ATIA) and Protection of Privacy Act (POPA)',
+          'Alberta Digital Evidence Act and Municipal Records Act',
+          'FOIP 2.0 and the Police Information Act'
+        ],
+        ans: 1,
+        hook: 'FOIP Split in Two: ATIA = Access to Info, POPA = Protect Our Privacy Always.'
+      },
+      {
+        q: 'A 16-year-old witness appears in Body Worn Video. By the time the case goes to court, the witness has turned 19. Do you still have to redact their identity?',
+        opts: [
+          'No, once they turn 18 the ban expires automatically',
+          'Only if they were the accused, not if they were a witness',
+          'Yes, YCJA s. 110 applies to youth accused, victims, AND witnesses and remains permanent even after they turn 18',
+          'Only blur their face; their name in audio can stay unredacted'
+        ],
+        ans: 2,
+        hook: 'Under 18 = Forever Unseen (YCJA s. 110 protects accused, victims, and witnesses permanently).'
+      },
+      {
+        q: 'Defense counsel claims an officer tampered with Axon footage because the first 30 seconds have clear video with zero audio. What is the real explanation?',
+        opts: [
+          'The file was corrupted during docking and must be discarded',
+          'Standard Axon 30-second rolling pre-event buffer records video-only during standby for privacy; audio starts on event activation',
+          'The audio track was accidentally stripped during remuxing',
+          'The audio editor automatically muted the first 30 seconds'
+        ],
+        ans: 1,
+        hook: '30 Seconds Mute = Normal Standby Suit.'
+      },
+      {
+        q: 'While reviewing BWV footage of an arrest, you see an officer\'s cruiser MDT computer screen clearly displaying CPIC queries and a private tactical channel. Which redaction bucket applies?',
+        opts: [
+          'Do not redact because it happened during an arrest (Stinchcombe)',
+          'Law enforcement harm (classic FOIP s. 20): redact MDT screens, tactical channels, and officer personal numbers',
+          'YCJA s. 110',
+          'Only blur it if the officer requests it in writing'
+        ],
+        ans: 1,
+        hook: '20 = Cop Tech & Team (always shield MDT screens, tactical channels, and breaching tactics).'
+      },
+      {
+        q: 'An officer realizes they accidentally left their body camera running during a washroom break and asks you to delete the clip right away. What do you do?',
+        opts: [
+          'Delete it immediately to protect the officer\'s privacy',
+          'Tag it Non-Evidentiary / Accidental with restricted access per SOP; technicians NEVER delete files (requires sworn Inspector/Superintendent approval)',
+          'Download it to a USB stick and give it to the officer',
+          'Transcode it into a blank black video file'
+        ],
+        ans: 1,
+        hook: 'Never Touch Master, Hash Faster, Never Delete.'
+      },
+      {
+        q: 'A confidential informant\'s face and voice accidentally appear for 3 seconds in the background of body cam footage. What rule governs this?',
+        opts: [
+          'R. v. Stinchcombe requires disclosing it unredacted to defense',
+          'Leave it unblurred unless the Crown applies for a sealing order',
+          'R. v. Leipert (Informer Privilege): absolute shield with zero exceptions; solid black box + voice pitch shift / full redaction',
+          'Apply a light Gaussian blur so the judge can still verify who it is'
+        ],
+        ans: 2,
+        hook: 'Leipert = Locked Tight, Zero Exceptions (not even a judge can waive informer privilege).'
+      },
+      {
+        q: 'Why does court-ready audio redaction typically insert a 1,000 Hz (1 kHz) tone instead of plain dead silence?',
+        opts: [
+          'It compresses the MP4 file size by 40%',
+          'It proves to the judge and jury that audio was intentionally redacted rather than suffering a mic dropout or tampering',
+          'Audio editors cannot export silent tracks',
+          'It automatically syncs UTC timestamps with CAD'
+        ],
+        ans: 1,
+        hook: 'Cut on I, Remux Don\'t Fry, 1 kHz Bleep Tells Why.'
+      },
+      {
+        q: 'During an arrest captured on BWV, the footage shows the officer using physical force that could look unfavorable in court. Under R. v. Stinchcombe, what should you do?',
+        opts: [
+          'Blur the use-of-force portion to protect the officer\'s privacy',
+          'Do NOT redact the accused\'s conduct or officer use of force; Crown has a constitutional duty to disclose all relevant evidence, good or bad',
+          'Trim out the 10 seconds before exporting',
+          'Lower the video resolution so details are unclear'
+        ],
+        ans: 1,
+        hook: 'Stinchcombe = Share It All (never redact core evidence, suspect actions, or use of force).'
+      },
+      {
+        q: 'A security camera file arrives in an MKV container using standard H.264 video, and court requires MP4. Which method preserves 100% bit-exact evidence quality?',
+        opts: [
+          'Transcoding to a fresh bitrate in Premiere Pro',
+          'Screen-recording the playback window',
+          'Remuxing (re-wrapping) from MKV to MP4 without re-encoding the video bitstream',
+          'Converting to AVI first, then MP4'
+        ],
+        ans: 2,
+        hook: 'Cut on I, Remux Don\'t Fry (remuxing changes the wrapper with zero generational loss).'
+      },
+      {
+        q: 'Your neighbor tells you police responded to a break-in down the street last night and asks if you can check the file at work tomorrow. What policy applies?',
+        opts: [
+          'Allowed as long as you do not print anything out',
+          'Allowed only on your lunch break',
+          'Strictly prohibited under CO2-2PR (Conflict of Interest) and POPA; every database lookup is audited under IS10PO and unauthorized access can lead to dismissal',
+          'Allowed if you tell your supervisor afterward'
+        ],
+        ans: 2,
+        hook: 'No Peeking (CO2), All Logged (IS10) - never look up yourself, family, friends, or neighbors!'
+      }
+    ];
+
+    // Persistent localStorage state
+    const STORAGE_KEY = 'bwv_review_mastered_v1';
+    let mastered = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let activeCat = 'all';
+    let compactMode = false;
+    let deck = [...ITEMS];
+    let fcPos = 0;
+    let fcFlipped = false;
+
+    let qIdx = 0;
+    let qScore = 0;
+    let qAnswered = false;
+
+    function saveMastered() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...mastered]));
+    }
+
+    // Theme toggle
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      const isLight = document.documentElement.classList.toggle('light');
+      e.target.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const sections = {
+      hooks: document.getElementById('tab-hooks'),
+      flashcards: document.getElementById('tab-flashcards'),
+      quiz: document.getElementById('tab-quiz'),
+      day1: document.getElementById('tab-day1')
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        Object.entries(sections).forEach(([k, el]) => el.classList.toggle('hidden', k !== target));
+      });
+    });
+
+    function renderHooks() {
+      const grid = document.getElementById('hooksGrid');
+      const filtered = activeCat === 'all' ? ITEMS : ITEMS.filter(i => i.cat === activeCat);
+      grid.innerHTML = filtered.map(item => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${item.catLabel}</span>
+              ${mastered.has(item.id) ? '<span class="text-xs font-semibold text-[var(--success)]">Mastered</span>' : ''}
+            </div>
+            <h3 class="text-sm font-bold leading-snug">${item.title}</h3>
+            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm font-semibold text-[var(--primary)]">
+              ${item.hook}
+            </div>
+            ${compactMode ? '' : `
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${item.summary}</p>
+              <p class="text-xs leading-relaxed pt-1 border-t border-[var(--border)]"><strong class="text-[var(--foreground)]">On the Job:</strong> ${item.action}</p>
+            `}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('filterBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.filter-pill').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      renderHooks();
+    });
+
+    document.getElementById('toggleHooksOnly').addEventListener('click', (e) => {
+      compactMode = !compactMode;
+      e.target.textContent = `Compact Phrases Only: ${compactMode ? 'ON' : 'OFF'}`;
+      renderHooks();
+    });
+
+    function updateHeaderStats() {
+      document.getElementById('masteredCount').textContent = `${mastered.size}/${ITEMS.length}`;
+    }
+
+    function renderFlashcard() {
+      const card = deck[fcPos];
+      document.getElementById('fcIndex').textContent = fcPos + 1;
+      document.getElementById('fcTotal').textContent = deck.length;
+      document.getElementById('fcCat').textContent = card.catLabel;
+      document.getElementById('fcMasteredBadge').classList.toggle('hidden', !mastered.has(card.id));
+
+      const sideLabel = document.getElementById('fcSideLabel');
+      const content = document.getElementById('fcContent');
+
+      if (!fcFlipped) {
+        sideLabel.textContent = 'FRONT (Tap to flip)';
+        content.innerHTML = `
+          <div class="text-center space-y-2 py-4">
+            <div class="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">What is the memory hook &amp; rule for:</div>
+            <div class="text-lg sm:text-xl font-bold">${card.title}</div>
+          </div>
+        `;
+      } else {
+        sideLabel.textContent = 'BACK (Memory Hook & Rule)';
+        content.innerHTML = `
+          <div class="space-y-3">
+            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-sm sm:text-base font-bold text-[var(--primary)] text-center">
+              ${card.hook}
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${card.summary}</p>
+            <div class="text-xs sm:text-sm text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+              <strong class="text-[var(--foreground)]">On the Job:</strong> ${card.action}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function flipCard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    }
+
+    document.getElementById('flashcardBox').addEventListener('click', flipCard);
+    document.getElementById('flashcardBox').addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        flipCard();
+      }
+    });
+
+    document.getElementById('fcPrev').addEventListener('click', () => {
+      fcPos = (fcPos - 1 + deck.length) % deck.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcNext').addEventListener('click', () => {
+      fcPos = (fcPos + 1) % deck.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcGotIt').addEventListener('click', () => {
+      mastered.add(deck[fcPos].id);
+      saveMastered();
+      updateHeaderStats();
+      renderHooks();
+      fcPos = (fcPos + 1) % deck.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcReview').addEventListener('click', () => {
+      mastered.delete(deck[fcPos].id);
+      saveMastered();
+      updateHeaderStats();
+      renderHooks();
+      fcPos = (fcPos + 1) % deck.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcShuffle').addEventListener('click', () => {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      fcPos = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcReset').addEventListener('click', () => {
+      mastered.clear();
+      saveMastered();
+      deck = [...ITEMS];
+      fcPos = 0;
+      fcFlipped = false;
+      updateHeaderStats();
+      renderHooks();
+      renderFlashcard();
+    });
+
+    function renderQuiz() {
+      const item = QUIZ[qIdx];
+      qAnswered = false;
+      document.getElementById('qCounter').textContent = `${qIdx + 1} / ${QUIZ.length}`;
+      document.getElementById('qScore').textContent = qScore;
+      document.getElementById('qPrompt').textContent = item.q;
+      document.getElementById('qFeedback').classList.add('hidden');
+      document.getElementById('qNextBtn').classList.add('hidden');
+
+      const optsEl = document.getElementById('qOptions');
+      optsEl.innerHTML = item.opts.map((opt, idx) => `
+        <button type="button" data-idx="${idx}" class="q-opt w-full text-left text-xs sm:text-sm p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+          <span class="font-mono font-bold mr-2 text-[var(--muted-foreground)]">${String.fromCharCode(65 + idx)}.</span>${opt}
+        </button>
+      `).join('');
+    }
+
+    document.getElementById('qOptions').addEventListener('click', (e) => {
+      const btn = e.target.closest('.q-opt');
+      if (!btn || qAnswered) return;
+      qAnswered = true;
+      const chosen = Number(btn.dataset.idx);
+      const item = QUIZ[qIdx];
+      const correct = chosen === item.ans;
+      if (correct) qScore++;
+
+      document.getElementById('qScore').textContent = qScore;
+      document.querySelectorAll('.q-opt').forEach((b, i) => {
+        b.disabled = true;
+        b.classList.remove('cursor-pointer', 'hover:border-[var(--primary)]');
+        if (i === item.ans) {
+          b.style.borderColor = 'var(--success)';
+          b.style.fontWeight = '600';
+        } else if (i === chosen && !correct) {
+          b.style.borderColor = 'var(--error)';
+          b.style.opacity = '0.85';
+        } else {
+          b.style.opacity = '0.55';
+        }
+      });
+
+      const fb = document.getElementById('qFeedback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `
+        <div class="font-bold" style="color: ${correct ? 'var(--success)' : 'var(--error)'}">
+          ${correct ? 'Correct!' : 'Not quite - good catch to review now:'}
+        </div>
+        <div class="text-[var(--foreground)]"><strong>Memory Hook:</strong> ${item.hook}</div>
+      `;
+
+      const nextBtn = document.getElementById('qNextBtn');
+      nextBtn.textContent = qIdx === QUIZ.length - 1 ? 'See Final Score' : 'Next Scenario';
+      nextBtn.classList.remove('hidden');
+    });
+
+    document.getElementById('qNextBtn').addEventListener('click', () => {
+      if (qIdx < QUIZ.length - 1) {
+        qIdx++;
+        renderQuiz();
+      } else {
+        document.getElementById('qArea').classList.add('hidden');
+        document.getElementById('qSummary').classList.remove('hidden');
+        document.getElementById('qFinalScore').textContent = `${qScore} / ${QUIZ.length}`;
+        document.getElementById('quizBest').textContent = `${qScore}/${QUIZ.length}`;
+        document.getElementById('qFinalMsg').textContent =
+          qScore >= 9
+            ? 'Locked in! You know these privacy laws and redaction rules cold. Walk into Monday totally relaxed.'
+            : qScore >= 7
+            ? 'Solid score! Flip through the Flashcards tab once for the 1-2 you missed and you will be 100% dialed in.'
+            : 'Great warm-up! Skim the Memory Hooks tab for 2 minutes and run it back - it will click right away.';
+      }
+    });
+
+    document.getElementById('qRestartBtn').addEventListener('click', () => {
+      qIdx = 0;
+      qScore = 0;
+      document.getElementById('qSummary').classList.add('hidden');
+      document.getElementById('qArea').classList.remove('hidden');
+      renderQuiz();
+    });
+
+    updateHeaderStats();
+    renderHooks();
+    renderFlashcard();
+    renderQuiz();
+  </script>
+</body>
+</html>
